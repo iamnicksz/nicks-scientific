@@ -63,7 +63,7 @@ body{background:radial-gradient(120% 75% at 50% 0%,#34373c 0%,#1a1b1e 55%,#0e0f1
 .lcd.ui .scr{display:block}
 .lcd.ui .res,.lcd.ui .expr{visibility:hidden}
 .mt{font-size:2.6cqw;font-weight:600;color:var(--t2);letter-spacing:.3cqw;margin:1cqw 0 2cqw}
-.mg{display:grid;grid-template-columns:1fr 1fr;gap:1.8cqw 3cqw}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:1.6cqw 3cqw;font-size:3.7cqw}
 .mn{color:var(--cy);margin-right:1cqw;font-variant-numeric:tabular-nums}
 .pa{position:absolute;right:0;bottom:0;color:var(--t2);font-size:3cqw}
 .pr{font-size:6cqw;font-weight:300;margin-top:3cqw}
@@ -479,7 +479,7 @@ const disp=t=>DISP[t]||t;
 const done=()=>{S.ui=null;save();};
 const menu=o=>{S.ui=Object.assign({kind:'menu',page:0},o);};
 const prompt=(text,fn)=>{S.ui={kind:'prompt',text,fn};};
-function openMode(){menu({title:'MODE',items:[['COMP',()=>setMode('COMP')],['STAT',()=>setMode('STAT')],['TABLE',()=>setMode('TABLE')],['REGRA 3',()=>setMode('RULE3')]]});}
+function openMode(){menu({title:'MODO',items:[['Normal',()=>setMode('COMP')],['Estatística',()=>setMode('STAT')],['Tabela',()=>setMode('TABLE')],['Regra de 3',()=>setMode('RULE3')]]});}
 function openSetup(){menu({title:'SETUP',pages:[
   [['MthIO',()=>{S.set.io='MATH';done()}],['LineIO',()=>{S.set.io='LINE';done()}],
    ['Deg',()=>{S.ang='DEG';done()}],['Rad',()=>{S.ang='RAD';done()}],['Gra',()=>{S.ang='GRA';done()}],
@@ -528,7 +528,7 @@ function r3Key(id,sh){
   if(id==='inv'&&!sh&&!S.tok.length){Q.kind=Q.kind==='dir'?'inv':'dir';r3Solve();save();return true;}
   return false;
 }
-function typeMenu(){menu({title:'STAT',items:TYPES.map(([k,l])=>[l,()=>{if((k==='1VAR')!==(S.stat.type==='1VAR'))S.stat.rows=[];S.stat.type=k;openEditor();save();}])});}
+function typeMenu(){menu({title:'ESTATÍSTICA',items:TYPES.map(([k,l])=>[l,()=>{if((k==='1VAR')!==(S.stat.type==='1VAR'))S.stat.rows=[];S.stat.type=k;openEditor();save();}])});}
 function openEditor(){S.ui={kind:'editor',r:0,c:0};S.tok=[];S.cur=0;S.shown=false;S.err=null;}
 const LISTS={
   Sum:()=>two()?['Σx²','Σx','Σy²','Σy','Σxy','Σx³','Σx²y','Σx⁴']:['Σx²','Σx'],
@@ -536,7 +536,7 @@ const LISTS={
   Reg:()=>S.stat.type==='quad'?['regA','regB','regC','x̂₁','x̂₂','ŷ']:['regA','regB','regr','x̂','ŷ'],
   MinMax:()=>['minX','maxX',...(two()?['minY','maxY']:[])]};
 function list(n){menu({title:n,items:LISTS[n]().map(t=>[disp(t),()=>ins(t)])});}
-function statMenu(){menu({title:'STAT',items:[['Type',typeMenu],['Data',openEditor],['Sum',()=>list('Sum')],['Var',()=>list('Var')],...(two()?[['Reg',()=>list('Reg')]]:[]),['MinMax',()=>list('MinMax')]]});}
+function statMenu(){menu({title:'ESTATÍSTICA',items:[['Type',typeMenu],['Data',openEditor],['Sum',()=>list('Sum')],['Var',()=>list('Var')],...(two()?[['Reg',()=>list('Reg')]]:[]),['MinMax',()=>list('MinMax')]]});}
 const edCols=()=>[['X','x'],...(two()?[['Y','y']]:[]),...(S.set.freq?[['FREQ','f']]:[])];
 
 /* ---------- TABLE ---------- */
@@ -599,10 +599,10 @@ function render(){
   $('iRcl').classList.toggle('on',S.rcl);
   $('iM').classList.toggle('on',S.vars.M!==0);
   const fe=$('iFmt');fe.textContent=S.set.fmt==='Fix'?'FIX':S.set.fmt==='Sci'?'SCI':'';fe.style.display=S.set.fmt==='Norm'?'none':'';
-  const md=$('iMode');md.textContent=S.mode==='COMP'?'':S.mode==='RULE3'?'REGRA 3':S.mode;md.style.display=S.mode==='COMP'?'none':'';
+  const md=$('iMode');md.textContent={COMP:'',STAT:'ESTATÍSTICA',TABLE:'TABELA',RULE3:'REGRA DE 3'}[S.mode]||'';md.style.display=S.mode==='COMP'?'none':'';
   lcd.classList.toggle('ui',!!S.ui);
   scr.innerHTML=S.ui?uiHTML():'';
-  const pre=S.mode==='TABLE'?{f:'f(X)=',start:'Start?',end:'End?',step:'Step?'}[S.tbl.stage]:'';
+  const pre=S.mode==='TABLE'?{f:'f(X)=',start:'Início?',end:'Fim?',step:'Passo?'}[S.tbl.stage]:'';
   exprIn.innerHTML=(pre?`<span class="pre">${pre}</span>`:'')+(S.ui&&S.ui.kind==='editor'?'':exprHTML(!S.shown));
   const box=exprEl.clientWidth,c=S.ui?null:$('cur');let off=0;
   if(c){if(c.offsetLeft>box-12)off=c.offsetLeft-box+24;}else if(exprIn.scrollWidth>box)off=exprIn.scrollWidth-box;
@@ -713,7 +713,7 @@ function press(id){
   if(u&&u.kind!=='editor'&&u.kind!=='r3')return uiKey(u,id);
   if(sh&&id==='ac')return shutdown();
   if(sh&&id==='9')return openClr();
-  if(sh&&(id==='1'||id==='2')){if(S.mode!=='STAT')return toast('Disponível no modo STAT');return id==='1'?statMenu():list('Var');}
+  if(sh&&(id==='1'||id==='2')){if(S.mode!=='STAT')return toast('Disponível no modo Estatística');return id==='1'?statMenu():list('Var');}
   if(u&&u.kind==='editor'&&editorKey(u,id,sh))return;
   if(u&&u.kind==='r3'&&r3Key(id,sh))return;
   const letter=LET[id];
