@@ -180,7 +180,10 @@ body{background:radial-gradient(120% 75% at 50% 0%,#34373c 0%,#1a1b1e 55%,#0e0f1
 .ng .k{height:calc(11.6cqw*var(--k));font-size:min(7cqw,calc(11.6cqw*var(--k)*.62));font-weight:400;border-radius:3.6cqw;background:linear-gradient(180deg,#414145,#363639)}
 .ng .k:active{background:#636366}
 .ng .k.t{font-size:min(5cqw,calc(11.6cqw*var(--k)*.46));font-weight:500}
-.ng .k.op{font-size:min(8cqw,calc(11.6cqw*var(--k)*.72));font-weight:400}
+.ng .k.op{display:flex;align-items:center;justify-content:center}
+.k .ic{width:min(6.8cqw,calc(11.6cqw*var(--k)*.58));height:auto;display:block;fill:currentColor;stroke:currentColor;stroke-width:2.1;stroke-linecap:round}
+.k .ic path{fill:none}
+.k .ic circle{stroke:none}
 .ng .k.orc{background:linear-gradient(180deg,#68686d,#5a5a5f)}
 .ng .k.orc:active{background:#8e8e93}
 .ng .k[data-k="ac"]{background:linear-gradient(180deg,#d8d8dc,#aeaeb3);color:#1c1c1e;font-weight:600;box-shadow:inset 0 .25cqw 0 rgba(255,255,255,.6),0 0 0 .2cqw rgba(0,0,0,.38),0 .5cqw 1.1cqw rgba(0,0,0,.38)}
@@ -228,11 +231,14 @@ const FROWS=[
  ['neg','(−)','','A'],['dms','°′″','','B'],['hyp','hyp','','C'],['sin','sin','sin<sup>−1</sup>','D'],['cos','cos','cos<sup>−1</sup>','E'],['tan','tan','tan<sup>−1</sup>','F'],
  ['rcl','RCL','STO',''],['eng','ENG','←',''],['lp','(','',''],['rp',')','','X'],['comma',',','','Y'],['mp','M+','M−','M']
 ];
+const ic=d=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`,ln=d=>`<path d="${d}"/>`;
+const IC={add:ic(ln('M12 5v14M5 12h14')),sub:ic(ln('M5 12h14')),mul:ic(ln('M6.6 6.6l10.8 10.8M17.4 6.6L6.6 17.4')),
+ div:ic(ln('M5 12h14')+'<circle cx="12" cy="6.3" r="1.55"/><circle cx="12" cy="17.7" r="1.55"/>'),eq:ic(ln('M5.5 9h13M5.5 15h13'))};
 const NROWS=[
  ['7','7'],['8','8'],['9','9','CLR'],['del','DEL','INS','','t orc'],['ac','AC','OFF','','t orc'],
- ['4','4'],['5','5'],['6','6'],['mul','×','','','op'],['div','÷','','','op'],
- ['1','1','S-SUM'],['2','2','S-VAR'],['3','3'],['add','+','','','op'],['sub','−','','','op'],
- ['0','0','Rnd'],['dot','•','Ran#'],['exp','×10<sup>x</sup>','π','','t'],['ans','Ans','DRG','','t'],['eq','=','%','','eq op']
+ ['4','4'],['5','5'],['6','6'],['mul',IC.mul,'','','op'],['div',IC.div,'','','op'],
+ ['1','1','S-SUM'],['2','2','S-VAR'],['3','3'],['add',IC.add,'','','op'],['sub',IC.sub,'','','op'],
+ ['0','0','Rnd'],['dot','•','Ran#'],['exp','×10<sup>x</sup>','π','','t'],['ans','Ans','DRG','','t'],['eq',IC.eq,'%','','eq op']
 ];
 const cell=([id,m,s,a,c=''])=>`<div class="cell"><div class="lab">${s?`<span class="s">${s}</span>`:''}${a?`<span class="a">${a}</span>`:''}</div><button class="k ${c}" data-k="${id}">${m}</button></div>`;
 document.getElementById('fg').innerHTML=FROWS.map(cell).join('');
