@@ -1,5 +1,5 @@
 // NICKS Scientific — funciona offline
-const CACHE = 'nicks-v3';
+const CACHE = 'nicks-v4';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon-32.png', './logo-nicks.png'];
 
 self.addEventListener('install', e => {
