@@ -64,6 +64,8 @@ body{background:radial-gradient(120% 75% at 50% 0%,#34373c 0%,#1a1b1e 55%,#0e0f1
 .lcd.ui .res,.lcd.ui .expr{visibility:hidden}
 .mt{font-size:2.6cqw;font-weight:600;color:var(--t2);letter-spacing:.3cqw;margin:1cqw 0 2cqw}
 .mg{display:grid;grid-template-columns:1fr 1fr;gap:1.6cqw 3cqw;font-size:3.7cqw}
+.mg>div{padding:.5cqw 1.2cqw;margin:-.5cqw -1.2cqw;border-radius:1.4cqw;transition:background .12s}
+.mg>div.on{background:rgba(10,132,255,.22);box-shadow:inset 0 0 0 .25cqw rgba(10,132,255,.75)}
 .mn{color:var(--cy);margin-right:1cqw;font-variant-numeric:tabular-nums}
 .pa{position:absolute;right:0;bottom:0;color:var(--t2);font-size:3cqw}
 .pr{font-size:6cqw;font-weight:300;margin-top:3cqw}
@@ -477,7 +479,7 @@ const disp=t=>DISP[t]||t;
 
 /* ---------- menus ---------- */
 const done=()=>{S.ui=null;save();};
-const menu=o=>{S.ui=Object.assign({kind:'menu',page:0},o);};
+const menu=o=>{S.ui=Object.assign({kind:'menu',page:0,sel:0},o);};
 const prompt=(text,fn)=>{S.ui={kind:'prompt',text,fn};};
 function openMode(){menu({title:'MODO',items:[['Normal',()=>setMode('COMP')],['Estatística',()=>setMode('STAT')],['Tabela',()=>setMode('TABLE')],['Regra de 3',()=>setMode('RULE3')]]});}
 function openSetup(){menu({title:'SETUP',pages:[
@@ -566,7 +568,7 @@ function exprHTML(cur){let h='';for(let i=0;i<=S.tok.length;i++){if(i===S.cur&&c
 function uiHTML(){
   const u=S.ui;
   if(u.kind==='menu'){const it=u.pages?u.pages[u.page]:u.items;
-    return`${u.title?`<div class="mt">${u.title}</div>`:''}<div class="mg">${it.map((x,i)=>`<div><span class="mn">${i+1}:</span>${x[0]}</div>`).join('')}</div>${u.pages?`<div class="pa">${u.page?'▲':'▼'}</div>`:''}`;}
+    return`${u.title?`<div class="mt">${u.title}</div>`:''}<div class="mg">${it.map((x,i)=>`<div${i===u.sel?' class="on"':''}><span class="mn">${i+1}:</span>${x[0]}</div>`).join('')}</div>${u.pages?`<div class="pa">${u.page?'▲':'▼'}</div>`:''}`;}
   if(u.kind==='prompt')return`<div class="mt">SETUP</div><div class="pr">${u.text}</div>`;
   if(u.kind==='cont')return`<div class="mt">CONTRASTE</div><div class="pr">◀ ${'■'.repeat(S.set.cont)}${'□'.repeat(9-S.set.cont)} ▶</div><div class="hint">◀ ▶ ajusta · = ou AC sai</div>`;
   if(u.kind==='editor'){const cols=edCols(),rows=S.stat.rows,N=rows.length+(rows.length<40?1:0),top=Math.max(0,Math.min(u.r-1,N-3));
@@ -651,11 +653,23 @@ function uiKey(u,id){
     S.ui=null;return;}
   if(u.kind==='menu'){const it=u.pages?u.pages[u.page]:u.items;
     if(/^[1-9]$/.test(id)){const x=it[+id-1];if(x){S.ui=null;x[1]();}return;}
-    if(u.pages&&(id==='down'||id==='up'))u.page=(u.page+1)%u.pages.length;
+    if(id==='ok'||id==='eq'){const x=it[u.sel];if(x){S.ui=null;x[1]();}return;}
+    if(['left','right','up','down'].includes(id))menuNav(u,id);
     return;}
   if(u.kind==='prompt'){if(/^[0-9]$/.test(id)){S.ui=null;if(u.fn(+id)===false)S.ui=u;}return;}
   if(u.kind==='cont'){if(id==='left'||id==='right'){S.set.cont=Math.max(1,Math.min(9,S.set.cont+(id==='right'?1:-1)));save();}else if(id==='eq'||id==='ok')done();return;}
   if(u.kind==='table'){if(id==='up'||id==='down')u.r=Math.max(0,Math.min(u.rows.length-1,u.r+(id==='down'?1:-1)));return;}
+}
+/* setas no menu: grade de 2 colunas; passa de página nas bordas */
+function menuNav(u,id){
+  const P=u.pages,np=P?P.length:1,len=pg=>(P?P[pg]:u.items).length;
+  const lastCol=(n,c)=>{let i=n-1;while(i>0&&i%2!==c)i--;return i;};
+  let pg=u.page,i=u.sel,n=len(pg);
+  if(id==='right'){if(i<n-1)i++;else{pg=(pg+1)%np;i=0;}}
+  else if(id==='left'){if(i>0)i--;else{pg=(pg-1+np)%np;i=len(pg)-1;}}
+  else if(id==='down'){if(i+2<n)i+=2;else{const c=i%2;pg=(pg+1)%np;i=Math.min(c,len(pg)-1);}}
+  else if(id==='up'){if(i-2>=0)i-=2;else{const c=i%2;pg=(pg-1+np)%np;i=lastCol(len(pg),c);}}
+  u.page=pg;u.sel=i;
 }
 function editorKey(u,id,sh){
   const cols=edCols();if(u.c>=cols.length)u.c=0;
