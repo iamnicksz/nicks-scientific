@@ -388,7 +388,7 @@ function evaluate(tokens){
   const L=lex(tokens);let p=0;S.pol=null;
   const pk=()=>L[p],nx=()=>L[p++],is=t=>L[p]&&L[p].t===t;
   const starts=t=>t&&['num','const','func','('].includes(t.t);
-  function expr(){let v=mul();while(is('+')||is('-')){const o=nx().t,r=mul();v=o==='+'?v+r:v-r;}return v;}
+  function expr(){let v=mul();while(is('+')||is('-')){const o=nx().t;let r=mul();if(L[p-1].t==='%')r=v*r;v=o==='+'?v+r:v-r;}return v;}
   function mul(){let v=imp();while(is('*')||is('/')){const o=nx().t,r=imp();if(o==='/'){if(r===0)ME();v/=r;}else v*=r;}return v;}
   function imp(){let v=cmb();while(starts(pk()))v*=cmb();return v;}
   function cmb(){let v=un();while(is('C')||is('P')){const o=nx().t;v=comb(v,un(),o==='P');}return v;}
